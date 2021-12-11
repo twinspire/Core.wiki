@@ -1,8 +1,8 @@
 Learn how to use Twinspire Core by following the tutorials listed below.
 
  1. [Introducing Twinspire](https://github.com/twinspire/Core/wiki/Introducing-Twinspire)
- 2. Using the Static Builder
- 3. Create a Back Buffer
- 4. Event Handling
- 5. Basic Animations
+ 2. [Using the Static Builder](https://github.com/twinspire/Core/wiki/Using-the-Static-Builder)
+ 3. [Create a Back Buffer](https://github.com/twinspire/Core/wiki/Creating-a-Back-Buffer)
+ 4. [Event Handling](https://github.com/twinspire/Core/wiki/Event-Handling)
+ 5. [Basic Animations](https://github.com/twinspire/Core/wiki/Basic-Animations)
  6. Managing Resources
