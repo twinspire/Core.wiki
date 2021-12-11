@@ -5,4 +5,4 @@ Learn how to use Twinspire Core by following the tutorials listed below.
  3. [Create a Back Buffer](https://github.com/twinspire/Core/wiki/Creating-a-Back-Buffer)
  4. [Event Handling](https://github.com/twinspire/Core/wiki/Event-Handling)
  5. [Basic Animations](https://github.com/twinspire/Core/wiki/Basic-Animations)
- 6. Managing Resources
+ 6. [Managing Resources](https://github.com/twinspire/Core/wiki/Managing-Resources)
