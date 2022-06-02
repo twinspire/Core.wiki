@@ -6,5 +6,5 @@ Learn how to use Twinspire Core by following the tutorials listed below.
  4. [Event Handling](https://github.com/twinspire/Core/wiki/Event-Handling) (Old API - Now Deprecated, do not use)
  5. [Basic Animations](https://github.com/twinspire/Core/wiki/Basic-Animations)
  6. [Managing Resources](https://github.com/twinspire/Core/wiki/Managing-Resources)
- 7. Using Global Events
+ 7. [Using Global Events](https://github.com/twinspire/Core/wiki/Using-Global-Events)
  8. Using the New Dimensions API
