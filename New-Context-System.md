@@ -1,0 +1,3 @@
+The new Context system is a two part system that goes hand-in-hand with the `ISceneManager` also available. It provides utilities for automating trivial events, such as UI interactions. Although a work-in-progress, there are features available with it ready to use.
+
+As it is a rather streamlined process, there is a specific order to things to adhere to. To explain this best, we will break this page down into sections.
