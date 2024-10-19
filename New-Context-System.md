@@ -112,3 +112,107 @@ class SceneManager implements ISceneManager {
 
 }
 ```
+
+Inside initialisation, our code changes from callbacks to setting the scene manager, like so:
+
+```haxe
+Application.noAssetLoading = true;
+Application.create({ title: "Game Name", width: 1280, height: 720 }, () -> {
+	Application.resources.loadFonts(["Font_*"]);
+	Application.resources.loadImages(["TS_*"]);
+
+	Application.resources.submitLoadRequest(() -> {
+		var app = Application.instance;
+                app.sceneManager = new SceneManager();
+
+                app.initContexts();
+
+                app.start();
+	});
+});
+```
+
+## Understanding the Loop
+Twinspire provides us the tools through the context system to make real-time applications, but these tools are designed to be used in a specific order.
+
+ 1. During initialisation, we are given the `GraphicsContext` through which to build a stack of dimensions. These dimensions are stored in temporary memory at first, and moved into permanent memory at the end of the frame. So, the first frame will always be blank.
+ 2. Afterwards, the loop starts. During the loop, three callbacks are executed.
+ 3. The first is our `update` call, taking the `UpdateContext`. This context gives us the ability to check events and submit game events. **NOTE: We should never use this to change render states or update dimensions until after the current frame. We use `submitGameEvent` for this which we check later.**
+ 4. Next is the `render` call, taking the `GraphicsContext`. We will typically iterate over `dimensions`, retrieving our `queries` and determine what should be rendered. This is *purely* a render call. No business logic happens here and we do not recommend doing it here either.
+ 5. Finally, our `end` call is executed, taking both `UpdateContext` and `GraphicsContext`. Here, we iterate over `activities` from our `GraphicsContext` and do something with our dimensions. We can use `UpdateContext` to simulate events *one frame ahead* before the render state is changed. We will also do some general cleanup, such as clearing temporary variables we may have used before, and executing Game Events.
+
+### Initialisation
+When we initialise, we expect to have a window with a completed set of dimensions and their respective `RenderQuery`. Unlike a lot of frameworks/engines, we do not store callbacks for rendering or provide rendering facilities. Instead, we leave all the rendering up to you, so you must tell Twinspire what to store to determine what to render.
+
+When we use either `addStatic`, `addUI` or `addSprite` from our `GraphicsContext`, there are two options for each:
+
+ 1. The first is the dimension that is the `x`, `y`, `width` and `height` of the thing to draw.
+ 2. The `Id` of the render type. `Id` is a new abstract type in Twinspire that provides unique identifiers. This can then be used in comparisons to determine what to draw.
+
+For rendering, it is best to create a class with everything that needs rendering and their respective `Id` values.
+
+```haxe
+class RenderCalls {
+
+    private static var buttonId:Id;
+
+    public static function init() {
+        buttonId = new Id();
+    }
+
+    public static function renderButton() {
+        // do something to render a button.
+    }
+
+}
+```
+
+Using the above example, we may use `addUI(new Dim(50, 50, 100, 30), buttonId)`.
+
+Once we have initialised everything, call `GraphicsContext.end()` to store the temporary dimensions into permanent storage for immediate use. `init` is not called again during rendering.
+
+### Update
+Inside `UpdateContext`, we can call any number of the event handling process to check user interactions, where they might be and what element is most likely to be interacted with at the time.
+
+Instead of performing logic here, we instead take advantage of Game Events, which are structures of data representing what to do at the end of a frame. When we perform any check, however, two things happen during the check.
+
+For example, let's say we want to check if an index is hovered. The index is the position in dimensions we are checking.
+
+```haxe
+    public function update(ctx:UpdateContext):Void {
+        ctx.begin();
+
+        ctx.isMouseOver(0); // assume this is a reference to a rectangle
+
+        ctx.end();
+    }
+```
+
+When we perform a check like `isMouseOver()`, we check if the dimension was submitted with `addUI`, which would mean we can interact with it with our mouse. If successful, the function returns `true`, but we don't have to do anything if it does return true. Instead, we can wait until later as the other thing `isMouseOver` does, like most of our other event handling checks do, is create an `Activity`, which is submitted to the `GraphicsContext`.
+
+Activities and Game Events are different things:
+
+ 1. Activities are generated from user input.
+ 2. Game Events are actions to execute, which can be submitted from our `update` or `end` call.
+
+We would typically check activities and game events in our `end` call.
+
+If we wanted to submit a game event from hovering a rectangle, there are a few standard game events. ID values can be gotten from the `GameEvent` class, and the function call is `submitGameEvent`.
+
+```haxe
+public function update(ctx:UpdateContext):Void {
+    ctx.begin();
+
+    if (ctx.isMouseReleased(0)) {
+        ctx.submitGameEvent(GameEvent.ExitApp);
+    }
+
+    ctx.end();
+}
+```
+
+The above code tells us that when the user clicks the first index dimension on our stack, a game event is submitted requesting the closure of our game. We perform the check later and make the complete exit, assuming we are happy with this action.
+
+There are more standard Game Events that have yet to be implemented. Documentation will follow.
+
+### Render
