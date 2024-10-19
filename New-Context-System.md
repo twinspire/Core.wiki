@@ -2,6 +2,8 @@ The new Context system is a two part system that goes hand-in-hand with the `ISc
 
 As it is a rather streamlined process, there is a specific order to things to adhere to. To explain this best, we will break this page down into sections.
 
+As always, the Core library of Twinspire is designed to be low-level, so don't expect any high-level concepts here.
+
 ----
 ## `UpdateContext` and `GraphicsContext`
 The context system is broken up into `GraphicsContext` and `UpdateContext`. When using either `ISceneManager` or custom callbacks on the `Application.instance` object, both are constructed internally when calling `Application.instance.initContexts()`.
@@ -152,6 +154,8 @@ When we use either `addStatic`, `addUI` or `addSprite` from our `GraphicsContext
 For rendering, it is best to create a class with everything that needs rendering and their respective `Id` values.
 
 ```haxe
+import twinspire.geom.Dim;
+
 class RenderCalls {
 
     private static var buttonId:Id;
@@ -160,7 +164,7 @@ class RenderCalls {
         buttonId = new Id();
     }
 
-    public static function renderButton() {
+    public static function renderButton(dim:Dim) {
         // do something to render a button.
     }
 
@@ -216,3 +220,59 @@ The above code tells us that when the user clicks the first index dimension on o
 There are more standard Game Events that have yet to be implemented. Documentation will follow.
 
 ### Render
+Our `render` call should be very simple. We are iterating over our dimensions and then determining what to draw based on the queries. See the below example:
+
+```haxe
+import twinspire.render.GraphicsContext;
+import twinspire.render.QueryType;
+
+...
+
+public function render(ctx:GraphicsContext):Void {
+    ctx.begin();
+
+    for (i in 0...ctx.dimensions.length) {
+        var dim = ctx.dimensions[i];
+        var query = ctx.queries[i];
+
+        switch (query.type) {
+            case QUERY_UI: {
+                if (query.renderType == buttonId) {
+                    renderButton(dim);
+                }
+            }
+        }
+    }
+}
+```
+
+As you can tell, we are doing nothing special here. But what you may start to notice is this streamlined process allows us to make more sense of what's going on. Moreover, as we get to the next section, you will find how much more it makes sense to wait until the *end of the frame* to perform logic than it is to wait for the *beginning of the frame* and performing logic at event-handling stage.
+
+### End
+The end is our logic centre. Most game engines or real-time applications will perform logic at event-handling stage rather than waiting. There are caveats to both, so let's see what they are first before we dig deep.
+
+ 1. If we perform logic at event-handling stage, we allow user input to have an immediate impact on rendering, but we often lose sight of simulations. We have to perform simulations at the backend of the previous frame, which means physics are being performed one frame before they are rendered. This is not ideal for games that rely heavily on physics. For example, the last frame shows our bullet has hit something but doesn't *show* the collision until the next frame.
+ 2. If we perform logic at the end of the frame, we are always simulating one frame ahead of what's being rendered. This provides greater accuracy and allows us to perform visual collisions on the frame it happens, rather than on the next frame. However, the caveat here is that user input must wait one frame before it has an impact. If you release a button, you don't stop moving the player until the next frame is rendered. This fraction of a second delay in user input, on the other hand, is less of an issue compared to the first, where visual impact accuracy is more susceptible to the human eye than the perception of user input delay.
+
+Psychologically speaking, it makes more sense to choose option 2 over option 1 as this will *feel* better to most players and will be more natural to human perception.
+
+```haxe
+public function end(uctx:UpdateContext, gctx:GraphicsContext):Void {
+    for (i in 0...gctx.activities.length) {
+        var activity = gctx.activities[i];
+        // do something with the activity, including submitting more game events if required
+    }
+
+    // the `onEvent` function is yet to be added.
+    uctx.onEvent((e) -> {
+        // do something with event
+    });
+
+    gctx.end();
+
+    // cleanup anything after this point.
+}
+```
+
+## Finally
+We have discussed our new system in its entirety and offered what can be achieved with it. There are more specific ideas surrounding it which are documented in the API, so always check the function/field docs for additional information.
