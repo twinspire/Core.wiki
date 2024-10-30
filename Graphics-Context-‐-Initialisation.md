@@ -47,7 +47,7 @@ function init(gtx:GraphicsContext) {
 
 In the above example, we define a title and centre 50 pixels from the top. Using `addStatic` tells us to add the dimension to `GraphicsContext` but that it should not be affected by user input.
 
-Learn more about dimensions [here]() for a more detailed rundown of how to use Dimensions and what you can do with them.
+Learn more about dimensions [here](https://github.com/twinspire/Core/wiki/Using-the-New-Dimensions-API) for a more detailed rundown of how to use Dimensions and what you can do with them.
 
 The example that uses `addStatic` returns to us the index of the dimension when added into permanent storage. If you are using multiple scenes, or you have a complex setup (even using third party libraries that use Twinspire Core), storing this value is crucial to ensure you don't loop `gtx.dimensions` more times than is required. You may wish to store this value in your own structure following a pattern of rendering suitable for your game.
 
@@ -69,7 +69,7 @@ This way, our above code transforms into the following:
 
 ```haxe
 function init(gtx:GraphicsContext) {
-  var titleObject = new Object();
+  var titleObject = new RenderObject();
 
   var titleSize = getTextDim(ourFont, ourFontSize, "My Game");
   var titleDim = centreScreenY(titleSize.x, titleSize.y, 50.0);
