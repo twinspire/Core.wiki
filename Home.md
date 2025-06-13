@@ -9,3 +9,4 @@ Learn how to use Twinspire Core by following the tutorials listed below.
  7. [Using Global Events](https://github.com/twinspire/Core/wiki/Using-Global-Events)
  8. [Using the New Dimensions API](https://github.com/twinspire/Core/wiki/Using-the-New-Dimensions-API)
  9. [New Context System](https://github.com/twinspire/Core/wiki/New-Context-System)
+ 10. [GraphicsContext in Detail](https://github.com/twinspire/Core/wiki/GraphicsContext-in-Detail)
