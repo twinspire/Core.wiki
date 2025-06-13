@@ -232,7 +232,7 @@ public function render(ctx:GraphicsContext):Void {
     ctx.begin();
 
     for (i in 0...ctx.dimensions.length) {
-        var dim = ctx.dimensions[i];
+        var dim = ctx.getClientDimensionAtIndex(i);
         var query = ctx.queries[i];
 
         switch (query.type) {
