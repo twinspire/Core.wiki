@@ -185,10 +185,7 @@ For example, let's say we want to check if an index is hovered. The index is the
 ```haxe
     public function update(ctx:UpdateContext):Void {
         ctx.begin();
-
         ctx.isMouseOver(0); // assume this is a reference to a rectangle
-
-        ctx.end();
     }
 ```
 
@@ -201,14 +198,14 @@ Activities and Game Events are different things:
 
 We would typically check activities and game events in our `end` call.
 
-If we wanted to submit a game event from hovering a rectangle, there are a few standard game events. ID values can be gotten from the `GameEvent` class, and the function call is `submitGameEvent`.
+If we wanted to submit a game event from hovering a rectangle, there are a few standard game events. ID values can be gotten from the `GameEvent` class, and the function call is `submitGameEventById`. There is a function for `submitGameEventToTimeline`, but this is more complicated.
 
 ```haxe
 public function update(ctx:UpdateContext):Void {
     ctx.begin();
 
     if (ctx.isMouseReleased(0)) {
-        ctx.submitGameEvent(GameEvent.ExitApp);
+        ctx.submitGameEventById(GameEvent.ExitApp);
     }
 
     ctx.end();
@@ -248,31 +245,35 @@ public function render(ctx:GraphicsContext):Void {
 
 As you can tell, we are doing nothing special here. But what you may start to notice is this streamlined process allows us to make more sense of what's going on. Moreover, as we get to the next section, you will find how much more it makes sense to wait until the *end of the frame* to perform logic than it is to wait for the *beginning of the frame* and performing logic at event-handling stage.
 
+In most recent updates, you can take advantage of the `Scene` class under `twinspire.scenes.Scene`, which can handle most of these callbacks, plus the `end` call we're about to talk about.
+
 ### End
 The end is our logic centre. Most game engines or real-time applications will perform logic at event-handling stage rather than waiting. There are caveats to both, so let's see what they are first before we dig deep.
 
  1. If we perform logic at event-handling stage, we allow user input to have an immediate impact on rendering, but we often lose sight of simulations. We have to perform simulations at the backend of the previous frame, which means physics are being performed one frame before they are rendered. This is not ideal for games that rely heavily on physics. For example, the last frame shows our bullet has hit something but doesn't *show* the collision until the next frame.
- 2. If we perform logic at the end of the frame, we are always simulating one frame ahead of what's being rendered. This provides greater accuracy and allows us to perform visual collisions on the frame it happens, rather than on the next frame. However, the caveat here is that user input must wait one frame before it has an impact. If you release a button, you don't stop moving the player until the next frame is rendered. This fraction of a second delay in user input, on the other hand, is less of an issue compared to the first, where visual impact accuracy is more susceptible to the human eye than the perception of user input delay.
+ 2. If we perform logic at the end of the frame, we are always simulating one frame ahead of what's being rendered. This provides greater accuracy and allows us to perform visual collisions on the frame it happens, rather than on the next frame. However, the caveat here is that user input must wait one frame before it has an impact. If you release a button, you don't stop moving the player until the next frame is rendered. This fraction of a second delay in user input, on the other hand, is less of an issue compared to the first, where visual impact is more susceptible to the human eye than the perception of user input delay.
 
 Psychologically speaking, it makes more sense to choose option 2 over option 1 as this will *feel* better to most players and will be more natural to human perception.
 
 ```haxe
-public function end(uctx:UpdateContext, gctx:GraphicsContext):Void {
-    for (i in 0...gctx.activities.length) {
-        var activity = gctx.activities[i];
+public function end(gtx:GraphicsContext, utx:UpdateContext):Void {
+    for (i in 0...gtx.activities.length) {
+        var activity = gtx.activities[i];
         // do something with the activity, including submitting more game events if required
     }
 
-    // the `onEvent` function is yet to be added.
-    uctx.onEvent((e) -> {
+    utx.onEvent((e) -> {
         // do something with event
     });
 
-    gctx.end();
+    utx.end();
+    gtx.end();
 
     // cleanup anything after this point.
 }
 ```
+
+The `end` call above is iterating over `activities`. Typically, it is better to store either a `DimIndex` or an integer variable of the dimension and track it through the application. This way, we can take advantage of calls such as `utx.hasActivity` taking an integer value to determine user input activity on a single dimension, rather than iterating through each which is slow on large amounts of data.
 
 ## Finally
 We have discussed our new system in its entirety and offered what can be achieved with it. There are more specific ideas surrounding it which are documented in the API, so always check the function/field docs for additional information.
