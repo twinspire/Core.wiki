@@ -8,7 +8,7 @@ As always, the Core library of Twinspire is designed to be low-level, so don't e
 ## `UpdateContext` and `GraphicsContext`
 The context system is broken up into `GraphicsContext` and `UpdateContext`. When using either `ISceneManager` or custom callbacks on the `Application.instance` object, both are constructed internally when calling `Application.instance.initContexts()`.
 
-Typically, as found under [Managing Resources](), we load in resources like so:
+Typically, as found under [Managing Resources](https://github.com/twinspire/Core/wiki/Managing-Resources), we load in resources like so:
 
 ```haxe
 Application.noAssetLoading = true;
@@ -36,7 +36,7 @@ var app = Application.instance;
 app.init = onInit; // initialise our game (takes a `GraphicsContext`)
 app.update = onUpdate; // the update callback (takes an `UpdateContext`)
 app.render = onRender; // the render callback (takes a `GraphicsContext`)
-app.end = onEnd; // the end callback (takes both `UpdateContext` and `GraphicsContext`, in that order)
+app.end = onEnd; // the end callback (takes both `GraphicsContext` and `UpdateContext`, in that order)
 ```
 
 In both Custom Callbacks method or the `ISceneManager` method, we need to call the following:
