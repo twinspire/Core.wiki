@@ -59,10 +59,10 @@ Application.create({ title: "Game Name", width: 1280, height: 720 }, () -> {
 
 	Application.resources.submitLoadRequest(() -> {
 		var app = Application.instance;
-                app.init = onInit; // initialise our game (takes a `GraphicsContext`)
-                app.update = onUpdate; // the update callback (takes an `UpdateContext`)
-                app.render = onRender; // the render callback (takes a `GraphicsContext`)
-                app.end = onEnd; // the end callback (takes both `UpdateContext` and `GraphicsContext`, in that order)
+                app.init = onInit;
+                app.update = onUpdate;
+                app.render = onRender;
+                app.end = onEnd;
 
                 app.initContexts();
 
