@@ -76,7 +76,7 @@ class MainMenu extends Scene {
     }
 
     public override function init(gtx:GraphicsContext, objects:Array<SceneObject>) {
-
+        // take advantage of the twinspire.Dimensions class for creating layouts for your dimensions.
     }
 
     public override function end(gtx:GraphicsContext, utx:UpdateContext) {
@@ -156,5 +156,226 @@ The `SceneObject` class is designed to be derived to allow extending the data av
 To see this in practice, let's consider a basic example deriving from `SceneObject`.
 
 ```haxe
+package widgets;
 
+import kha.Color;
+import twinspire.render.UpdateContext;
+import twinspire.render.GraphicsContext;
+import twinspire.scenes.SceneObject;
+using twinspire.extensions.Graphics2;
+
+class Button extends SceneObject {
+
+    private var mouseDown:Bool;
+    private var mouseOver:Bool;
+
+    public var text:String;
+    public var fontSize:Int;
+
+    public function new() {
+        super();
+
+        text = "Click Me!";
+        fontSize = 24;
+    }
+
+    public static function init(gtx:GraphicsContext, obj:SceneObject):SceneObject {
+        var button = cast(obj, Button);
+        button.index = gtx.addUI(button.targetContainer, button.type);
+
+        return button;
+    }
+
+    public static function update(utx:UpdateContext, obj:SceneObject):Void {
+        var casted = cast(obj, Button);
+
+        casted.mouseDown = utx.isMouseDown(obj.index);
+        casted.mouseOver = utx.isMouseOver(obj.index);
+        utx.isMouseReleased(obj.index);
+    }
+
+    public static function render(gtx:GraphicsContext, obj:SceneObject):Void {
+        var casted = cast(obj, Button);
+        var backColor = Color.fromFloats(0, .5, .7);
+        if (casted.mouseDown) {
+            backColor = Color.fromFloats(0, .4, .6);
+        }
+        else if (casted.mouseOver) {
+            backColor = Color.fromFloats(0, .6, .8);
+        }
+
+        gtx.g2.color = backColor;
+        gtx.g2.fillRectDim(gtx.getClientDimensionsAtIndex(casted.index)[0]);
+    }
+
+    public static function end(gtx:GraphicsContext, utx:UpdateContext, obj:SceneObject):Void {
+        
+    }
+
+}
 ```
+
+This may seem like a lot to take in, but the idea here is the derived `SceneObject`, which in this case is `Button`, takes only a constructor which we use to create and add to the scene later. The rest of the functions are `static`, which may seem odd at first, but there is a reason for this.
+
+In Twinspire, because we refer to dimensions as `DimIndex` values, it is arguably best to consider each `DimIndex` as it were a render state itself. Therefore, instead of creating objects that inherits and overrides an `init`, `update`, `render`, `end`, we instead create callbacks that are used to refer to the specific render state we're looking at from `DimIndex`.
+
+In a recent update, `DimIndex` also takes a `renderType`, which is the same type used in any of the `add*` functions from our `GraphicsContext`. This is designed to make it easier to iterate through `DimIndex` values, or in this case, `SceneObject`s that have this `index` variable in place.
+
+In addition, the `SceneObject` takes a `targetContainer` which is a `Dim`. This is the initial dimension of the object when initially rendered on screen, but we use `getClientDimensionsAtIndex` as this correctly takes into account position based on whether the object is in a container.
+
+Finally, the `gtx.g2.fillRectDim` is a function coming from `twinspire.extensions.Graphics2`. You will find that there are a lot of [extension functions](https://github.com/twinspire/Core/blob/master/twinspire/extensions/Graphics2.hx) for the kha `Graphics` class for 2D rendering, mostly designed to support use of the `Dim` class. You will find this class likely one of your most used classes within Twinspire. Not everything is complete yet, but you can find documentation in the API with guided information to follow.
+
+To use this new object, we need to create it in our `MainMenu` class:
+
+```haxe
+package scenes;
+
+import twinspire.geom.Dim;
+import widgets.Button;
+import twinspire.render.UpdateContext;
+import twinspire.scenes.SceneObject;
+import twinspire.render.GraphicsContext;
+import twinspire.scenes.Scene;
+
+class MainMenu extends Scene {
+    
+    private var button:Button;
+
+    public function new() {
+        super();
+
+    }
+
+    public override function init(gtx:GraphicsContext, objects:Array<SceneObject>) {
+        var temp = objects.copy();
+
+        button = new Button();
+        button.index = Direct(-1);
+        button.targetContainer = new Dim(50, 50, 130, 32);
+        button.type = SceneManager.buttonType;
+        temp.push(button);
+
+        super.init(gtx, temp);
+    }
+
+    public override function end(gtx:GraphicsContext, utx:UpdateContext) {
+
+    }
+
+}
+```
+
+Once again, this is a full version of our `MainMenu` class with some added code. When we create our `Button`, we add it to a `temp` variable, taking a copy of the `objects` argument. The reason to do this is in case we decide to copy items from another scene into this one.
+
+When we create our button, we assign `Direct(-1)` as our `DimIndex` value. This is because we do not know our `DimIndex` yet. We give it a target dimension and the type assigned with an `Id` value.
+
+Finally, we call the super class `init` function with our new object array.
+
+In our `SceneManager` class, we update to include our button type and assign our callbacks through the `IdAssoc` class.
+
+```haxe
+package;
+
+import widgets.Button;
+import twinspire.IdAssoc;
+import twinspire.Application;
+import twinspire.Id;
+import scenes.MainMenu;
+import twinspire.scenes.Scene;
+import twinspire.render.GraphicsContext;
+import twinspire.render.UpdateContext;
+import twinspire.ISceneManager;
+
+class SceneManager implements ISceneManager {
+
+    private var scenes:Array<Scene>;
+    private var currentScene:Int;
+
+    public static var buttonType:Id;
+    
+    public function new() {
+        scenes = [];
+
+        buttonType = Application.createId(true);
+        IdAssoc.assoc[buttonType].init = Button.init;
+        IdAssoc.assoc[buttonType].update = Button.update;
+        IdAssoc.assoc[buttonType].render = Button.render;
+        IdAssoc.assoc[buttonType].end = Button.end;
+    }
+
+    public function resize() {
+
+    }
+    
+    public function init(gtx:GraphicsContext) {
+        var mainMenu = new MainMenu();
+        mainMenu.init(gtx, []);
+        currentScene = scenes.push(mainMenu) - 1;
+
+
+    }
+
+    public function update(utx:UpdateContext) {
+        utx.begin();
+
+        scenes[currentScene].update(utx);
+    }
+    
+    public function render(gtx:GraphicsContext) {
+        gtx.begin();
+
+        scenes[currentScene].render(gtx);
+    }
+    
+    public function end(gtx:GraphicsContext, utx:UpdateContext) {
+        scenes[currentScene].end(gtx, utx);
+
+        utx.end();
+        gtx.end();
+    }
+}
+```
+
+The premise behind this method is to allow you to add code from other libraries or codebases that does not restrict you to a certain coding style or be required to conform to certain practices, albeit only the Twinspire coding practice, which in this case is you own the reference to things, not Twinspire. This is a flexible approach as it means you don't have to change the way your code is written for it to function with someone else's code.
+
+This approach will work for both the "procedural" and "oop" styles generated through the Twinspire CLI.
+
+You may have also noticed the use of `Application.createId`. Originally, it was advised to create using `new Id()` and in some out-of-date documentation on this WIKI, it might still advise this. However, it is recommended to use the `Application.createId()` function to create unique identifiers, as this will correctly advance the `IdAssoc.assoc` array.
+
+When you run this code, you will find a button that you can hover over and interact with, but it won't do anything yet when we click it. Let's fix that.
+
+## Using Game Events and Activities
+As discussed before, `activities` are generated from user input. The reason to use this rather than to specifically check for user input using `GlobalEvents` is because the `UpdateContext` will correctly determine which dimension receives input and only allocate that input to that dimension. This significantly reduces the burden of user input control and eliminates errors when handling user input events.
+
+However, as you may have also noticed in our `Button` class, we use `isMouseOver`, `isMouseDown`, etc. on our object, passing in the `index` value. What this does in the background is check if a specific index is receiving a mouse event, and then creating an activity for it if the condition passes. Most of the time, you can get the result of these functions and use that to change render states, and it is advised to do so.
+
+For handling user input like clicks, on the other hand, that are designed to execute business logic, it is best instead not to execute that logic immediately. For this, we use `GameEvent`s. The reason for this is simple. You may have a game which runs a multitude of simulations, and Game Events are used to determine if certain conditions are met and also to determine whether or not certain business logic is executed. It is always recommended to check these things once all Game Events from the current frame are available, sort them and execute them in the order we need it. This ensures once again, our "proper order of operations", which reduces errors.
+
+Let's use a simple example and test the `ExitApp` event, which is handled internally by Twinspire.
+
+Inside our `MainMenu` class, let's add the following to the `end` call:
+
+```haxe
+if (utx.hasActivityData(gtx.getIndicesFromDimIndex(button.index)[0], ACTIVITY_MOUSE_CLICKED)) {
+    utx.submitGameEventById(GameEvent.ExitApp);
+}
+```
+
+Then, in our `SceneManager` class, add an additional piece of code that handles our events to the `end` call, just before we call `gtx.end()` and `utx.end()`.
+
+```haxe
+public function end(gtx:GraphicsContext, utx:UpdateContext) {
+    scenes[currentScene].end(gtx, utx);
+
+    utx.onEvent((e) -> {
+        
+    });
+
+    utx.end();
+    gtx.end();
+}
+```
+
+We're not doing anything here as `ExitApp` is handled by Twinspire automatically, but if we run our code again, we will find when we click the button in our game, it will close the window.
+
+There are so many more things you can do with Twinspire. Explore the API docs and our other WIKI information to help understand how everything works.
