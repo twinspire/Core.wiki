@@ -1,3 +1,5 @@
+Use the [Quick Start](https://github.com/twinspire/Core/wiki/Quick-Start-Guide) guide for setting up a new project and consider reading up on the `tsproj.json` file for [config options](https://github.com/twinspire/Core/wiki/Project-Setup) in Twinspire projects.
+
 Learn how to use Twinspire Core by following the tutorials listed below.
 
  1. [Introducing Twinspire](https://github.com/twinspire/Core/wiki/Introducing-Twinspire)
