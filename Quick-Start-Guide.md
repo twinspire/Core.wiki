@@ -229,7 +229,7 @@ There is a function that allows you to create `SceneObject` boilerplate and `Id`
 
     haxelib run twinspire-core add Button
 
-`Button` can be replaced with the name of anything else. Make sure you have a `tsproj.json` file in the root of your projects directory. To see more info on this, see the page on [Project setup]().
+`Button` can be replaced with the name of anything else. Make sure you have a `tsproj.json` file in the root of your projects directory. To see more info on this, see the page on [Project setup](https://github.com/twinspire/Core/wiki/Project-Setup).
 
 To use this new object, we need to create it in our `MainMenu` class:
 
