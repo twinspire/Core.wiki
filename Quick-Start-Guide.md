@@ -225,6 +225,12 @@ In addition, the `SceneObject` takes a `targetContainer` which is a `Dim`. This 
 
 Finally, the `gtx.g2.fillRectDim` is a function coming from `twinspire.extensions.Graphics2`. You will find that there are a lot of [extension functions](https://github.com/twinspire/Core/blob/master/twinspire/extensions/Graphics2.hx) for the kha `Graphics` class for 2D rendering, mostly designed to support use of the `Dim` class. You will find this class likely one of your most used classes within Twinspire. Not everything is complete yet, but you can find documentation in the API with guided information to follow.
 
+There is a function that allows you to create `SceneObject` boilerplate and `Id` codes generated in a predefined `IdEntries` class. To use this, use the following command:
+
+    haxelib run twinspire-core add Button
+
+`Button` can be replaced with the name of anything else. Make sure you have a `tsproj.json` file in the root of your projects directory. To see more info on this, see the page on [Project setup]().
+
 To use this new object, we need to create it in our `MainMenu` class:
 
 ```haxe
