@@ -69,7 +69,7 @@ There are two functions:
 
 A simple example:
 
-```
+```haxe
 package scenes;
 
 import twinspire.geom.Dim;
