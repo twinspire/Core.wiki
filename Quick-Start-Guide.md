@@ -1,3 +1,7 @@
+# Notice
+This Quick Start guide is being re-written and there may be gaps while this is being completed.
+
+# Quick Start
 This Quick Start is designed to help you quickly get started with Twinspire Core, going over some of the basic concepts and understand how to use it for your applications. It is primarily focused on 2D applications.
 
 ## Installation
@@ -51,7 +55,89 @@ class SceneManager implements ISceneManager {
 }
 ```
 
-There are a number of functions here that follow the "order of operations" necessary for running an application. You can read more about this [here](https://github.com/twinspire/Core/wiki/New-Context-System), which also discusses in detail how to use each context.
+## Initialisation
+Inside the `init` command, create dimensions using any one of the below functions:
+
+```
+gtx.addStatic(); // create a dimension that is not affected by user input or simulations
+gtx.addUI(); // create a dimension acting as a UI element
+gtx.addSprite(); // create a dimension that can be simulated
+```
+
+Dimensions can be created using `twinspire.geom.Dim`. The first argument is the initial state of this dimension, and Twinspire will own this copy. Functions will return a `DimIndex` which you use to refer to one or more dimensions.
+
+In addition, use an `twinspire.Id` value for the second argument. This acts as your unique identifier representing what is rendered. You can use `Id.None` if you're rendering is considered complex and requires multiple dimensions inside one.
+
+`linkTo` argument refers to the "parent" dimension. This can be useful for dragging items simultaneously.
+
+To assist in creating Dimensions, refer to the `Dimensions` API.
+
+### Groups of Dimensions
+Groups of dimensions can be collected by wrapping `add` calls between `beginGroup()` and `endGroup()`.
+
+`endGroup()` returns an integer index of the group recently created, unless an index is specified for `beginGroup`, in which case the index passed here is returned.
+
+Create a `DimIndex` of `Group(endGroup())` for convenience and to use group-related dimensions functions.
+
+Since most of `GraphicsContext` and `UpdateContext` uses `DimIndex`, both individual and groups of dimensions are handled accordingly.
+
+## `IdAssoc`
+When creating Id values, it is advised to use `twinspire.Application.createId()` function. Pass `true` to ensure `IdAssoc` values are created.
+
+`IdAssoc` is a helper that maps callbacks for `init`, `update`, `render` and `end` functions for visual objects. You can use this manually if you're feeling adventurous, or use the `Scene` class to manage this for you.
+
+`IdAssoc` values can be automatically filled in when using the CLI:
+
+```
+haxelib run twinspire-core add Button
+```
+
+This can create the boilerplate callback functions for a class named `Button` and generate an `IdEntries` class in which you call `init` once at launch.
+
+### Resources
+At initialisation, you will likely use resources. Typically, you will want to load initial resources. To do this, use `Application.resources` to access the global resource manager.
+
+Load functions find resources by exact name or wildcard (`*`).
+
+```
+Application.resources.loadFonts([ "Font_*" ]);
+Application.resources.loadImages([ "UI_*" ]);
+Application.resources.loadMusic([ "Music_Title" ]);
+```
+
+Loading resources simply finds them. To actually load into memory, use `Application.resources.submitLoadRequest()`. This takes a `complete` and optional `progress` callback.
+
+Sometimes, you may want to load in groups, for that you can use:
+
+```
+Application.resources.loadGroup({
+  fonts: [ "Font_*" ],
+  images: [ "UI_* ],
+  music: [ "Music_Title" ]
+});
+```
+
+All names are resources Kha understands.
+
+To use resources, use:
+
+```
+Application.resources.getImage("UI_MenuBackground");
+```
+
+Unload resources using:
+
+```
+Application.resources.clearImage("UI_MenuBackground");
+```
+
+For more information on resources, go to [Resource Management](https://github.com/twinspire/Core/wiki/Managing-Resources).
+
+### Dimensions API
+ 
+
+
+# Old Guides
 
 ## Creating Scenes
 By far the fastest way to start rendering things is to take advantage of the `Scene` class. The `Scene` class renders and updates things all in one go, with no limitations. For simple scenes, this approach is fine and useful for getting started with Twinspire and learning the ropes. However, in the long term, you will likely want more control over scene management. Therefore, it is arguably better to avoid the `Scene` class for complex scenes or large game worlds that involve large amounts of data that you need to manage more carefully.
