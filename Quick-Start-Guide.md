@@ -81,7 +81,7 @@ Create a `DimIndex` of `Group(endGroup())` for convenience and to use group-rela
 
 Since most of `GraphicsContext` and `UpdateContext` uses `DimIndex`, both individual and groups of dimensions are handled accordingly.
 
-## `IdAssoc`
+### `IdAssoc`
 When creating Id values, it is advised to use `twinspire.Application.createId()` function. Pass `true` to ensure `IdAssoc` values are created.
 
 `IdAssoc` is a helper that maps callbacks for `init`, `update`, `render` and `end` functions for visual objects. You can use this manually if you're feeling adventurous, or use the `Scene` class to manage this for you.
@@ -134,7 +134,7 @@ Application.resources.clearImage("UI_MenuBackground");
 For more information on resources, go to [Resource Management](https://github.com/twinspire/Core/wiki/Managing-Resources).
 
 ### Dimensions API
- 
+
 
 
 # Old Guides
