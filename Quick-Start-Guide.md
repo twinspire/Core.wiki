@@ -59,7 +59,7 @@ class SceneManager implements ISceneManager {
 Inside the `init` command, create dimensions using any one of the below functions:
 
 ```haxe
-gtx.addEmpty(); // create a dimension that's considered empty. Not used by `UpdateContext` in any way.
+gtx.addEmpty(); // create a dimension that's considered empty. Doesn't produce activities or queries. Designed for quick referencing.
 gtx.addStatic(); // create a dimension that is not affected by user input or simulations
 gtx.addUI(); // create a dimension acting as a UI element
 gtx.addSprite(); // create a dimension that can be simulated
