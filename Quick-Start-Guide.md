@@ -58,7 +58,8 @@ class SceneManager implements ISceneManager {
 ## Initialisation
 Inside the `init` command, create dimensions using any one of the below functions:
 
-```
+```haxe
+gtx.addEmpty(); // create a dimension that's considered empty. Not used by `UpdateContext` in any way.
 gtx.addStatic(); // create a dimension that is not affected by user input or simulations
 gtx.addUI(); // create a dimension acting as a UI element
 gtx.addSprite(); // create a dimension that can be simulated
@@ -99,7 +100,7 @@ At initialisation, you will likely use resources. Typically, you will want to lo
 
 Load functions find resources by exact name or wildcard (`*`).
 
-```
+```haxe
 Application.resources.loadFonts([ "Font_*" ]);
 Application.resources.loadImages([ "UI_*" ]);
 Application.resources.loadMusic([ "Music_Title" ]);
@@ -109,7 +110,7 @@ Loading resources simply finds them. To actually load into memory, use `Applicat
 
 Sometimes, you may want to load in groups, for that you can use:
 
-```
+```haxe
 Application.resources.loadGroup({
   fonts: [ "Font_*" ],
   images: [ "UI_* ],
@@ -121,19 +122,63 @@ All names are resources Kha understands.
 
 To use resources, use:
 
-```
+```haxe
 Application.resources.getImage("UI_MenuBackground");
 ```
 
 Unload resources using:
 
-```
+```haxe
 Application.resources.clearImage("UI_MenuBackground");
 ```
 
 For more information on resources, go to [Resource Management](https://github.com/twinspire/Core/wiki/Managing-Resources).
 
 ### Dimensions API
+There have been multiple iterations of the Dimensions API, mostly revolving around the best way to organise dimensions and give the user back pre-calculated regions on the screen. The iterations have involved various back and forth, and as a result, most documentation in this WIKI is out-of-date.
+
+Please consider the following guide the most up-to-date version of the Dimensions API.
+
+For creating and managing a `twinspire.geom.Dim`, using the Dimensions API for user interfaces is the most ideal method. Creating dimensions can come in any one of the following functions:
+
+```haxe
+createFromDim
+centreScreenFromSize
+centreScreenY
+centreScreenX
+createDimAlignScreen
+createFromOffset
+dimGridEquals
+dimGridFloats
+dimGrid
+dimFixedFlow
+dimVariableFlow
+dimOffsetX
+dimOffsetY
+```
+
+All these functions accept logic that calculates where dimensions go. These have an extra parameter at the end of each function known as `addLogic`. This parameter defines how the resulting dimension should be added to the Dimension Stack in `GraphicsContext`. Using the same patterns as the `add*` in `GraphicsContext` functions, use either `Empty()`, `Ui()`, `Static()` or `Sprite()`.
+
+All these functions return a `DimResult`:
+
+```haxe
+typedef DimResult = {
+    var ?index:DimIndex;
+    var ?dim:Dim;
+}
+```
+The `index` is the resulting `DimIndex` after the dimension is added to the `GraphicsContext` (done automatically for you) and the `dim` value is the *initial* pre-calculated dimension. It is important to understand that the `GraphicsContext` instance will "remember" all your `Dimensions.*` calls and adjust your dimensions in the exact same manner that they were called using the *exact same* parameters. This is regardless of what type of dimension is added. This is designed to aid in re-organising dimensions when the screen is resized or something else happens.
+
+If using the `resize()` callback or function from `ISceneManager`, this automation occurs by calling `gtx.recalculateDimensions();`.
+
+If you need precise positioning/sizing, prefer using raw `twinspire.geom.Dim` and manage it manually with the `GraphicsContext`.
+
+You can change ordering or visibility of dimensions before calling any of the above functions, using the following:
+
+```haxe
+advanceOrder() / reduceOrder()
+beginInvisibility() / endInvisibility()
+```
 
 
 
