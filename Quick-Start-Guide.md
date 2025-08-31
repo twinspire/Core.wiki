@@ -113,7 +113,7 @@ Sometimes, you may want to load in groups, for that you can use:
 ```haxe
 Application.resources.loadGroup({
   fonts: [ "Font_*" ],
-  images: [ "UI_* ],
+  images: [ "UI_*" ],
   music: [ "Music_Title" ]
 });
 ```
@@ -167,9 +167,9 @@ typedef DimResult = {
     var ?dim:Dim;
 }
 ```
-The `index` is the resulting `DimIndex` after the dimension is added to the `GraphicsContext` (done automatically for you) and the `dim` value is the *initial* pre-calculated dimension. It is important to understand that the `GraphicsContext` instance will "remember" all your `Dimensions.*` calls and adjust your dimensions in the exact same manner that they were called using the *exact same* parameters. This is regardless of what type of dimension is added. This is designed to aid in re-organising dimensions when the screen is resized or something else happens.
+The `index` is the resulting `DimIndex` after the dimension is added to the `GraphicsContext` (done automatically for you) and the `dim` value is the *initial* pre-calculated dimension.
 
-If using the `resize()` callback or function from `ISceneManager`, this automation occurs by calling `gtx.recalculateDimensions();`.
+If using the `resize()` callback or function from `ISceneManager`, you can re-position dimensions by calling `gtx.recalculateDimensions();` which will call any assigned callbacks to `useDimension`. Importantly, the `gtx.useDimension` call, taking the subject `DimIndex`, followed by a callback function receiving a `DimIndex` parameter, will execute any time `gtx.recalculateDimensions()` is called. This takes care of your dimension re-assignments so that your UI stays at their relative positions.
 
 If you need precise positioning/sizing, prefer using raw `twinspire.geom.Dim` and manage it manually with the `GraphicsContext`.
 
@@ -180,7 +180,7 @@ advanceOrder() / reduceOrder()
 beginInvisibility() / endInvisibility()
 ```
 
-
+For manipulating dimensions such as by aligning to other 
 
 # Old Guides
 
