@@ -55,6 +55,15 @@ class SceneManager implements ISceneManager {
 }
 ```
 
+## Pre-launch Configuration
+There are some options you can set before launching the application, before calling `Application.create` in your `Main.hx` file.
+
+```
+Application.setFrameRate(60, true)
+```
+
+This will set the frame rate to a target frame rate. On HTML5 target, we use our own custom rendering pipeline to ensure this can be performed, as kha does not have a solution to this. On native targets, we use Kha's native render pipeline and keep frame rate limited based on the kha's frame buffer `frequency`.
+
 ## Initialisation
 Inside the `init` command, create dimensions using any one of the below functions:
 
