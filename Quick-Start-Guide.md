@@ -189,7 +189,38 @@ advanceOrder() / reduceOrder()
 beginInvisibility() / endInvisibility()
 ```
 
-For manipulating dimensions such as by aligning to other 
+For manipulating dimensions such as by aligning to other dimensions, consider the functions prefixed with `dim`. You can scale, grow, shrink and copy dimensions at will using these functions.
+
+Moreover, you may want to organise dimensions in a "hierarchical" state. However, neither `Dimensions` nor `GraphicsContext` has hierarchies, and manages everything in a linear pattern. You can mimic a hierarchy by referencing other dimensions created from the functions above.
+
+In more complex scenarios, you may want to create grids or flows.
+
+In the case of grids, you have three options: `dimGridEquals`, `dimGridFloats` and `dimGrid`.
+
+`dimGridEquals` simply takes a number of columns and rows as integer values and will calculate the widths and heights of each according to the size of the grid. Equally, `dimGridFloats` does the same, but as percentages.
+
+In `dimGrid`, this mixes the logic of both worlds. In this case, you provide a `DimCellSize` taking a `value` and a `sizing` parameter defining how the value should be interpreted. `sizing` can be either `DIM_SIZING_PERCENT` or `DIM_SIZING_PIXELS`, measuring to percentage or raw pixels accordingly.
+
+You can use `dimMultiCellSize` to create `DimCellSize` of the same value multiple times for convenience.
+
+Flows are a little more complex. There are two options:
+
+ * `dimFixedFlow` - A flow type that allows generating a series of dimensions in a given direction at a specific size.
+ * `dimVariableFlow` - A flow type that generates dimensions in a given direction where each dimension has different sizes.
+
+For `dimFixedFlow`, simply call `getNewDim` to obtain a new dimension for the next item in the flow.
+For `dimVariableFlow`, you must call `dimVariableSetNextDim` to set the size of the current item (you define this) in order to get a new dimension in the flow.
+
+In both cases, the flow does not care how long it goes on for. There is no wrapping or clipping as such, but extra functions may arrive for better convenience later.
+
+Always call `endFlow` once you're finished, this will give back an `Array<DimIndex>` for all dimensions created using each flow.
+
+There are no guards for protecting against switching between different types of flows. You need to make sure you know what you're doing when using the flow system.
+
+### Templates
+A recent addition to Twinspire is the `Template` class. Unlike `haxe.Template` which is for parsing and executing template text (for things like HTML), the `twinspire.Template` class is designed to aid in re-organising dimensions when they change.
+
+To make best use of the `Dimensions` API, it's best to use it in conjunction with the `Template` class.
 
 # Old Guides
 
