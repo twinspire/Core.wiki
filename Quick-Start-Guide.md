@@ -287,6 +287,19 @@ uiTemplate.renderUI(gtx);
 uiTemplate.endUI(gtx, utx);
 ```
 
+To control what's rendered, you can access `UITemplate` static fields for `Id` values for each widget. In `twinspire.IdAssoc`, use the following to override render functions:
+
+```haxe
+IdAssoc.assoc[UITemplate.buttonId].render = myCustomButtonRenderer;
+
+// somewhere else
+public static function myCustomButtonRenderer(gtx:GraphicsContext, obj:SceneObject) {
+  var casted = cast(obj, Button); // make sure to cast to the target type
+
+  // your custom render code here
+}
+```
+
 # Old Guides
 
 ## Creating Scenes
