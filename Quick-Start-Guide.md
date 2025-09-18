@@ -222,6 +222,71 @@ A recent addition to Twinspire is the `Template` class. Unlike `haxe.Template` w
 
 To make best use of the `Dimensions` API, it's best to use it in conjunction with the `Template` class.
 
+To use a Template, create one as a variable somewhere in your code. Your `Template` instance can act as a scene of sorts for user interfaces. Unlike the `Scene` class, `Template` is specifically designed to alter dimensions automatically based on their original values, using relative coordinates.
+
+Usage:
+
+```haxe
+// Initialise a Template and assign to a function.
+
+var myTemplate:Template = new Template();
+myTemplate.addOrUpdateDim("main", mainTemplateBuild);
+
+// ... some code ...
+
+function mainTemplateBuild(builder:DimBuilder) {
+   // add dimensions here
+}
+```
+
+This will assign a callback function to the `Template` which establishes how dimensions are added and stored. The results of these dimensions can be stored locally as `DimResult`, while the actual dimension data is referenced within the `DimBuilder`. This is done so next time we call `addOrUpdateDim` on screen resize, for example, all dimensions added in this context gets updated.
+
+For best practice, consider each callback a different layout within the scene. This means you can control each layout according to your needs, instead of updating all in one go. By layout, we mean a container containing all the dimensions of a given group.
+
+For using the `DimBuilder`, consider the following example:
+
+```haxe
+function mainTemplateBuild(builder:DimBuilder) {
+   mainMenuWrapper = Dimensions.createFromDim(Application.getScreenDim(), Ui());
+   builder.add(mainMenuWrapper); // add a menu that uses the full width and height of the screen
+}
+```
+
+Then, to use this for rendering:
+
+```haxe
+gtx.fillRect(mainMenuWrapper.index);
+```
+
+All dimensions are laid out and managed in the `DimBuilder` through the callback. Any time they change, your render state changes accordingly.
+
+There is also a work-in-progress `UIBuilder` and `UITemplate` under `twinspire.ui` package, designed to build `SceneObject` instances from its own `DimBuilder`. In this case, when calling something like `builder.button("Click Me!");`, use the `Button` type return value, like so:
+
+```haxe
+// local variable
+var btnClickMe:twinspire.ui.widgets.Button;
+
+// callback function
+function uiTemplateBuild(builder:UIBuilder) {
+   builder.setFont(myFont);
+   builder.setFontSize(18);
+   btnClickMe = builder.button("Click Me!");
+}
+```
+
+It follows the same principles as `DimBuilder`, so call `addOrUpdateDim` to update dimensions when you need to. There are additional functions inside the template you need to use in their respective places:
+
+```haxe
+// in `update` function
+uiTemplate.updateUI(utx);
+
+// in `render` function
+uiTemplate.renderUI(gtx);
+
+// in `end` function
+uiTemplate.endUI(gtx, utx);
+```
+
 # Old Guides
 
 ## Creating Scenes
