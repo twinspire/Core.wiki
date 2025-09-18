@@ -300,6 +300,35 @@ public static function myCustomButtonRenderer(gtx:GraphicsContext, obj:SceneObje
 }
 ```
 
+## Rendering
+In Twinspire, rendering is completely done through `GraphicsContext`. It has wrapper functions equivalent in name to traditional kha render functions, such as `drawRect` and `fillCircle`, and also adds additional render functions for convenience.
+
+The difference between kha and Twinspire is Twinspire owns and manages Dimensions, while you own the references. In this case, this means instead of passing in raw `twinspire.geom.Dim` values to render something on-screen, you use a `DimIndex` value instead.
+
+```haxe
+gtx.drawImage(imageIndex, myImage);
+```
+
+This makes managing dimensions far easier and requires less boilerplate.
+
+Manipulating dimensions in the `GraphicsContext` class is easy:
+
+```haxe
+gtx.overrideDimension(imageIndex, new Dim(50, 50, 75, 75));
+```
+
+Or:
+
+```haxe
+imageIndex = gtx.setOrReinitDim(imageIndex, new Dim(50, 50, 75, 75), Static());
+```
+
+The difference is that `overrideDimension` requires the index to already exist, while `setOrReinitDim` will take the existing supplied `DimIndex` or create a new one if it's null. Prefer `setOrReinitDim` for better initialisation and updating.
+
+For changing dimensions without requiring raw re-writes, it is better to use other utilities in `GraphicsContext`.
+
+
+
 # Old Guides
 
 ## Creating Scenes
