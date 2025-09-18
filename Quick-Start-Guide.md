@@ -33,7 +33,7 @@ class SceneManager implements ISceneManager {
 
     }
 
-    public function resize() {
+    public function resize(gtx:GraphicsContext) {
 
     }
     
