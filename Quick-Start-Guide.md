@@ -327,7 +327,53 @@ The difference is that `overrideDimension` requires the index to already exist, 
 
 For changing dimensions without requiring raw re-writes, it is better to use other utilities in `GraphicsContext`.
 
+### Changing Dimensions
+There are multiple ways to change dimensions, which includes some advanced positioning manipulation.
 
+A simple move can be done per frame. Here is an example:
+
+```haxe
+// sprite variable
+var mySprite:DimIndex;
+
+// inside `end` function
+gtx.moveDimIndexTowards(mySprite, new FastVector2(100, 50), 1);
+```
+
+This will move a sprite (assuming it's start position is `(50, 50)`) towards `(100, 50)` at `1` pixel per frame. The reason to apply this in `end` function is because we consider this our logic centre and allows us to perform calculation before the next frame.
+
+In this case, we could stop a sprite from moving if it is about to collide with another.
+
+Other move functions include:
+
+```haxe
+gtx.moveDimIndexTowardsArch(mySprite, new FastVector2(100, 50), 1, 20);
+```
+
+Where `20` in this case is a radius as it moves towards it's target.
+
+```haxe
+moveDimIndexTowardsBezier(mySprite, new FastVector2(100, 50), 1, new FastVector2(80, 75));
+```
+
+Where `new FastVector2(80, 75)` is the control point determining how the curve should be translated.
+
+Other utility functions include:
+
+```haxe
+gtx.advanceOrderOf(mySprite, 3);
+```
+
+The `order` value of `mySprite`'s underlying `Dim` is advanced by `3`. Can be a negative number to reduce.
+
+```haxe
+gtx.makeInvisible(mySprite);
+gtx.makeVisible(mySprite);
+```
+
+The `visible` value of `mySprite` is changed to either `false` or `true`, respectively.
+
+All these functions can manipulate arrays of `DimIndex` using their `Collection` suffix, respectively.
 
 # Old Guides
 
